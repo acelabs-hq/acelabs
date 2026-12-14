@@ -23,8 +23,9 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
         <span class="tag">Independent AI research & product lab</span>
         <h1>We build and modernize <em>the systems work runs on.</em></h1>
         <p class="lead">
-          {site.name} is an independent side project exploring applied AI, cloud and software
-          engineering, with a focus on clear systems that a team can read, run and own.
+          Hi, we're {site.name}: a small lab of people who like building AI, cloud and software
+          that other people can actually run. It's a side project, built in our free time, and we
+          share the work as we go.
         </p>
         <div class="actions">
           <a class="btn" href={url("contact/")}>Get in touch</a>
@@ -33,11 +34,45 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
       </div>
       <div>
         <RobotScene />
-        <div class="pillars">
-        <div><b>A: AI</b>Applied AI that solves a real problem and is tested against real failures.</div>
-        <div><b>C: Cloud</b>Reliable, secure, cost-aware infrastructure that scales and recovers.</div>
-        <div><b>E: Engineering</b>Clean software and automation that a team can own.</div>
+        <div class="tabs" data-tabs>
+          <div class="tab-list" role="tablist" aria-label="What we work on">
+            <button class="tab active" role="tab" type="button" data-tab="ai" aria-selected="true">AI</button>
+            <button class="tab" role="tab" type="button" data-tab="cloud" aria-selected="false">Cloud</button>
+            <button class="tab" role="tab" type="button" data-tab="eng" aria-selected="false">Engineering</button>
+          </div>
+          <div class="tab-panel" data-panel="ai"><b>Applied AI that works on a Tuesday.</b>Solves a real problem and is tested against real failures before anyone relies on it.</div>
+          <div class="tab-panel" data-panel="cloud" hidden><b>Infrastructure that stays up.</b>Reliable, secure and cost-aware, and able to recover when something goes wrong.</div>
+          <div class="tab-panel" data-panel="eng" hidden><b>Software a team can own.</b>Clean code and automation, with the docs and tests that let someone else take it over.</div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <div class="wrap strip-grid">
+      <div><b>Remote-first</b><span>Work from wherever you work best</span></div>
+      <div><b>Equity</b><span>Every engineer owns a piece</span></div>
+      <div><b>Open source</b><span>Built in the open on GitHub</span></div>
+      <div><b>Offsites</b><span>Meeting in person, in different countries</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap founder">
+      <div class="avatar big" aria-hidden="true">P</div>
+      <div>
+        <span class="tag">A note from Prasad</span>
+        <h2>Hi, I'm Prasad.</h2>
+        <p class="lead">
+          I'm a backend and AI engineer in Pune, and ACE Labs is what I build in my free time. It's
+          a side project on its own footing, and I'd rather it be honest than look bigger than it
+          is.
+        </p>
+        <p>
+          I like building systems other people can use, and I like it when people use my code. If
+          that sounds like you, come build with us. Say hi at
+          <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
       </div>
     </div>
   </section>
@@ -226,3 +261,20 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
 
   <Cta />
 </BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>(".tab");
+    const panels = root.querySelectorAll<HTMLElement>(".tab-panel");
+    tabs.forEach((tab) =>
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-selected", String(on));
+        });
+        panels.forEach((p) => (p.hidden = p.dataset.panel !== tab.dataset.tab));
+      }),
+    );
+  });
+</script>

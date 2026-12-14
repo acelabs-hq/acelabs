@@ -689,3 +689,92 @@ details p {
     padding: 20px;
   }
 }
+
+/* ---------- Home: tabs, proof strip, founder note ---------- */
+.tabs {
+  margin-top: 22px;
+  background: var(--slab-bg);
+  border: 1px solid var(--slab-border);
+  border-radius: var(--radius);
+  padding: 8px 8px 18px;
+}
+
+.tab-list {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+}
+
+.tab {
+  font: 600 14px var(--font-ui);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.tab.active {
+  color: var(--fg);
+  background: #2a2a2e;
+}
+
+.tab-panel {
+  padding: 10px 14px 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.tab-panel b {
+  display: block;
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.strip {
+  padding: 28px 0;
+}
+
+.strip-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.strip-grid div {
+  border-left: 2px solid var(--accent);
+  padding-left: 14px;
+}
+
+.strip-grid b {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 18px;
+}
+
+.strip-grid span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.founder {
+  display: grid;
+  gap: 28px;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+
+.avatar.big {
+  width: 96px;
+  height: 96px;
+  font-size: 40px;
+}
+
+@media (max-width: 760px) {
+  .founder {
+    grid-template-columns: 1fr;
+  }
+}
