@@ -22,6 +22,32 @@ const principles = [
     text: "If a team cannot run it, it is not finished.",
   },
 ];
+const values = [
+  {
+    title: "Pragmatism",
+    text: "We don't chase perfection. We build stuff that works, solves the problem, and can grow when needed. Simple.",
+  },
+  {
+    title: "Ownership",
+    text: "If you say you'll do it, do it. If you're stuck, ask. We count on each other to get things done.",
+  },
+  {
+    title: "Humility",
+    text: "No egos here. Be honest about what you know (and what you don't). We're all here to learn and help each other.",
+  },
+  {
+    title: "Continuous Learning",
+    text: "We look for people who stay curious and keep learning every day.",
+  },
+  {
+    title: "Curiosity",
+    text: "We love people who ask questions, explore new ideas, and aren't afraid to dig deeper to understand how things work.",
+  },
+  {
+    title: "Care for the Craft",
+    text: "We are software craftspeople who care about the details of what we ship.",
+  },
+];
 ---
 
 <BaseLayout
@@ -85,6 +111,23 @@ const principles = [
       <div class="grid">
         {
           principles.map((item) => (
+            <div class="card">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="tag">Values</span>
+      <h2>What we value.</h2>
+      <div class="grid">
+        {
+          values.map((item) => (
             <div class="card">
               <h3>{item.title}</h3>
               <p>{item.text}</p>
