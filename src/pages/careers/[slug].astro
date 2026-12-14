@@ -1,0 +1,42 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Cta from "../../components/Cta.astro";
+import { site } from "../../config/site";
+import { url } from "../../utils/url";
+import { roles } from "../../data/careers";
+
+export function getStaticPaths() {
+  return roles.map((role) => ({ params: { slug: role.slug }, props: { role } }));
+}
+
+const { role } = Astro.props;
+---
+
+<BaseLayout title={role.title} description={role.summary}>
+  <PageHead tag={`${role.team} · ${role.type}`} title={role.title} lead={role.summary} />
+
+  <section>
+    <div class="wrap about-copy">
+      <span class="tag">About the role</span>
+      <h2>What this is.</h2>
+      {role.about.map((p) => <p>{p}</p>)}
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="tag">Who we're looking for</span>
+      <h2>You might be a fit if.</h2>
+      <ul class="list">
+        {role.looking.map((item) => <li>{item}</li>)}
+      </ul>
+      <p>
+        <a class="btn" href={`mailto:${site.email}?subject=${encodeURIComponent(role.title + " application")}`}>Apply now</a>
+        <a class="btn ghost" href={url("careers/")}>All roles</a>
+      </p>
+    </div>
+  </section>
+
+  <Cta />
+</BaseLayout>

@@ -1,9 +1,10 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHead from "../components/PageHead.astro";
-import Cta from "../components/Cta.astro";
-import { site } from "../config/site";
-import { url } from "../utils/url";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHead from "../../components/PageHead.astro";
+import Cta from "../../components/Cta.astro";
+import { site } from "../../config/site";
+import { url } from "../../utils/url";
+import { roles } from "../../data/careers";
 
 const points = [
   {
@@ -51,13 +52,20 @@ const points = [
   <section>
     <div class="wrap">
       <span class="tag">Open roles</span>
-      <h2>Tell us what you do best.</h2>
-      <p class="lead">
-        There are no fixed openings listed right now. If you are an engineer who fits how we work
-        (see our <a href={url("about/")}>values</a>), write to us with what you build and how you
-        like to work.
-      </p>
-      <a class="btn" href={`mailto:${site.email}`}>Email {site.email}</a>
+      <h2>Current openings.</h2>
+      <div class="grid single">
+        {
+          roles.map((role) => (
+            <div class="card">
+              <span class="tag">{role.team} · {role.type}</span>
+              <h3><a href={url(`careers/${role.slug}/`)}>{role.title}</a></h3>
+              <p>{role.summary}</p>
+              <a class="btn ghost" href={url(`careers/${role.slug}/`)}>View role</a>{" "}
+              <a class="btn" href={`mailto:${site.email}?subject=${encodeURIComponent(role.title + " application")}`}>Apply now</a>
+            </div>
+          ))
+        }
+      </div>
     </div>
   </section>
 
