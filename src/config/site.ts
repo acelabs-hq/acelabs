@@ -40,6 +40,7 @@ export const site = {
     { label: "Services", href: "services/" },
     { label: "Podcast", href: "podcast/" },
     { label: "Notes", href: "notes/" },
+    { label: "Careers", href: "careers/" },
     { label: "About", href: "about/" },
   ],
 } as const;

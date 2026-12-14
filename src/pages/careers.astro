@@ -1,0 +1,65 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHead from "../components/PageHead.astro";
+import Cta from "../components/Cta.astro";
+import { site } from "../config/site";
+import { url } from "../utils/url";
+
+const points = [
+  {
+    title: "Equity for every engineer",
+    text: "Everyone who joins as an engineer gets equity in the business. If the lab grows, you share in it.",
+  },
+  {
+    title: "Work you can own",
+    text: "Small team, real problems. You take a piece of a system from idea to something other people can run.",
+  },
+  {
+    title: "Built in the open",
+    text: "Much of the work is shared as code and notes, so your work is visible and credited to you.",
+  },
+];
+---
+
+<BaseLayout
+  title="Careers"
+  description="Join ACE Labs. Every engineer gets equity in the business."
+>
+  <PageHead
+    tag="Careers"
+    title="Build it with us. Own a piece of it."
+    lead="ACE Labs is a small, independent lab. Every engineer who joins gets equity in the business."
+  />
+
+  <section>
+    <div class="wrap">
+      <span class="tag">Why join</span>
+      <h2>What working here looks like.</h2>
+      <div class="grid">
+        {
+          points.map((item) => (
+            <div class="card">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="tag">Open roles</span>
+      <h2>Tell us what you do best.</h2>
+      <p class="lead">
+        There are no fixed openings listed right now. If you are an engineer who fits how we work
+        (see our <a href={url("about/")}>values</a>), write to us with what you build and how you
+        like to work.
+      </p>
+      <a class="btn" href={`mailto:${site.email}`}>Email {site.email}</a>
+    </div>
+  </section>
+
+  <Cta />
+</BaseLayout>
