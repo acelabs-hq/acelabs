@@ -1,34 +1,94 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PageHead from "../../components/PageHead.astro";
+import NoteCover from "../../components/NoteCover.astro";
 import { url } from "../../utils/url";
 import { readingTime } from "../../utils/reading-time";
 
 const notes = (await getCollection("notes", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
+const categories = [...new Set(notes.map((n) => n.data.category))];
+const fmt = (d: Date) =>
+  d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
 
 <BaseLayout
   title="Notes"
   description="Field notes on AI, cloud and engineering from ACE Labs."
 >
-  <PageHead tag="Notes" title="Thinking out loud." lead="Field notes on AI, cloud and engineering." />
-
-  <section class="flush">
+  <section class="flush blog-head">
     <div class="wrap">
-      {
-        notes.map((note) => (
-          <a class="post-link" href={url(`notes/${note.id}/`)}>
-            <h3>{note.data.title}</h3>
-            <p>{note.data.description}</p>
-            <p class="meta">
-              {note.data.category} · {readingTime(note.body ?? "")} min read
-            </p>
-          </a>
-        ))
-      }
+      <h1 class="blog-title">Our notes<span>.</span></h1>
+      <p class="lead">What we're building, learning and getting wrong, written down as we go.</p>
+
+      <div class="filters" role="tablist" aria-label="Filter by topic">
+        <button class="chip active" type="button" data-filter="all">All topics</button>
+        {categories.map((c) => <button class="chip" type="button" data-filter={c}>{c}</button>)}
+      </div>
+      <label class="search">
+        <span class="sr-only">Search notes</span>
+        <input type="search" id="note-search" placeholder="Search notes" autocomplete="off" />
+      </label>
+    </div>
+  </section>
+
+  <section class="flush blog-list">
+    <div class="wrap">
+      <div class="note-grid" id="note-grid">
+        {
+          notes.map((note, i) => (
+            <a
+              class={`note-card${i === 0 ? " featured" : ""}`}
+              href={url(`notes/${note.id}/`)}
+              data-category={note.data.category}
+              data-text={`${note.data.title} ${note.data.description}`.toLowerCase()}
+            >
+              <div class="note-cover">
+                <NoteCover category={note.data.category} seed={note.id} />
+              </div>
+              <div class="note-body">
+                <p class="note-meta">
+                  <b>{note.data.category}</b> · {fmt(note.data.date)} · {readingTime(note.body ?? "")} min read
+                </p>
+                <h3>{note.data.title}</h3>
+                <p>{note.data.description}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+      <p class="empty" id="note-empty" hidden>No notes match that. Try another word.</p>
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>(".note-card")];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".chip")];
+  const input = document.querySelector<HTMLInputElement>("#note-search")!;
+  const empty = document.querySelector<HTMLElement>("#note-empty")!;
+  let topic = "all";
+
+  function apply() {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const ok =
+        (topic === "all" || card.dataset.category === topic) &&
+        (!q || (card.dataset.text ?? "").includes(q));
+      card.hidden = !ok;
+      if (ok) shown++;
+    });
+    empty.hidden = shown > 0;
+  }
+
+  chips.forEach((chip) =>
+    chip.addEventListener("click", () => {
+      topic = chip.dataset.filter ?? "all";
+      chips.forEach((c) => c.classList.toggle("active", c === chip));
+      apply();
+    }),
+  );
+  input.addEventListener("input", apply);
+</script>
