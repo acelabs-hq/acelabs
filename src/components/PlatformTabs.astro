@@ -1,10 +1,10 @@
 ---
 /** Tabbed, animated illustrations of the tooling ACE Labs builds around AI systems. Sample data. */
 const tabs = [
-  { id: "control", label: "Control plane" },
-  { id: "traces", label: "Agent traces" },
-  { id: "evals", label: "Eval gate" },
-  { id: "alerts", label: "Alerting" },
+  { id: "control", label: "Control plane", title: "Change behaviour without redeploying", text: "Prompts, routing and memories live in versioned policies, so a change is a reviewed, reversible rollout and not a code push.", points: ["Staged rollout: staging, canary, production", "Every version diffable and attributable", "One-click rollback to any earlier version"] },
+  { id: "traces", label: "Agent traces", title: "See every step an agent took", text: "Each request is recorded as a trace of plan, tool calls and model calls, with latency, tokens and cost on every span.", points: ["Replay old traces against a new policy", "Cost and latency per span, not just per run", "Find the exact tool call that went wrong"] },
+  { id: "evals", label: "Eval gate", title: "Nothing ships until it passes", text: "A candidate policy is scored on a golden set and must clear explicit rules before a human can approve it.", points: ["Per-category regression checks", "Cost ceiling and zero-unsafe-action rule", "Blocked changes say exactly why"] },
+  { id: "alerts", label: "Alerting", title: "The right alert to the right place", text: "Rules watch latency, cost, quality and safety, then route to the channel that owns the fix.", points: ["Severity-based routing and escalation", "Alerts link straight to the failing trace", "Quiet by default, no alert fatigue"] },
 ];
 const spans = [
   { n: "plan", s: 0, w: 14, c: "a" },
@@ -13,12 +13,26 @@ const spans = [
   { n: "verify + policy check", s: 74, w: 16, c: "b" },
   { n: "respond", s: 90, w: 8, c: "a" },
 ];
-const cases = ["leave_balance", "password_reset", "policy_question", "expense_approval", "payroll_query", "access_grant"];
+const cases = [
+  { c: "leave_balance", n: 42, q: "97.6%", d: "+1.2", ok: true },
+  { c: "password_reset", n: 38, q: "100%", d: "0.0", ok: true },
+  { c: "policy_question", n: 55, q: "93.1%", d: "+2.0", ok: true },
+  { c: "expense_approval", n: 30, q: "90.0%", d: "+4.4", ok: true },
+  { c: "payroll_query", n: 26, q: "88.5%", d: "-0.4", ok: false },
+  { c: "access_grant", n: 18, q: "100%", d: "0.0", ok: true },
+];
+const rules = [
+  ["Quality at or above baseline", true],
+  ["No category drops more than 2%", true],
+  ["Cost per run within +5%", true],
+  ["Zero unsafe actions", true],
+];
+const spanDetail = ["0.12s", "0.26s · hris", "0.46s · 812 tok", "0.19s · policy ok", "0.09s"];
 const alerts = [
-  { sev: "crit", t: "p95 latency above 2s on agent-gateway", to: "#oncall" },
-  { sev: "warn", t: "Eval regression blocked policy v15", to: "#ai-quality" },
-  { sev: "warn", t: "Cost per run up 40% over 1h", to: "#finops" },
-  { sev: "info", t: "Policy v14 promoted after gate pass", to: "#releases" },
+  { sev: "crit", t: "p95 latency above 2s on agent-gateway", to: "#oncall", ago: "just now", tag: "paging" },
+  { sev: "warn", t: "Eval regression blocked policy v15", to: "#ai-quality", ago: "4m ago", tag: "trace linked" },
+  { sev: "warn", t: "Cost per run up 40% over 1h", to: "#finops", ago: "12m ago", tag: "acknowledged" },
+  { sev: "info", t: "Policy v14 promoted after gate pass", to: "#releases", ago: "1h ago", tag: "auto" },
 ];
 ---
 
@@ -29,45 +43,79 @@ const alerts = [
     ))}
   </div>
 
-  <div class="pt-stage">
-    <div class="pt-panel" data-p="control">
-      <div class="pt-head"><b>Policy versions</b><span class="chip">sample data</span></div>
-      <ol class="vers">
-        <li class="done"><code>v13</code><span>Lower ask-human threshold</span><em>live</em></li>
-        <li class="done"><code>v14</code><span>Add expense-limit memory</span><em>gate passed</em></li>
-        <li class="bad"><code>v15</code><span>Route payroll to large model</span><em>blocked</em></li>
-      </ol>
-      <div class="rollout"><small>Rollout v14</small><div class="bar"><i></i></div><button type="button" class="ghost-btn" tabindex="-1">Roll back</button></div>
-    </div>
+  <div class="pt-body">
+    <aside class="pt-copy">
+      {tabs.map((t, i) => (
+        <div data-c={t.id} hidden={i !== 0}>
+          <h3>{t.title}</h3>
+          <p>{t.text}</p>
+          <ul>{t.points.map((p) => <li>{p}</li>)}</ul>
+        </div>
+      ))}
+    </aside>
 
-    <div class="pt-panel" data-p="traces" hidden>
-      <div class="pt-head"><b>Trace 7f3a, leave_balance</b><span class="chip">1.2s · $0.009</span></div>
-      <div class="wf">
-        {spans.map((s, i) => (
-          <div class="row"><span class="nm">{s.n}</span><div class="lane"><i class={s.c} style={`left:${s.s}%;width:${s.w}%;animation-delay:${i * 0.18}s`}></i></div></div>
-        ))}
+    <div class="pt-stage">
+      <div class="pt-panel" data-p="control">
+        <div class="pt-head"><b>Policy versions</b><span class="chip">sample data</span></div>
+        <ol class="vers">
+          <li class="done"><code>v13</code><span>Lower ask-human threshold<small>approved by a reviewer · Tue 10:42</small></span><em>live</em></li>
+          <li class="done"><code>v14</code><span>Add expense-limit memory<small>gate passed · awaiting rollout</small></span><em>canary 25%</em></li>
+          <li class="bad"><code>v15</code><span>Route payroll to large model<small>payroll_query quality -3.1%</small></span><em>blocked</em></li>
+        </ol>
+        <div class="stages">
+          <div class="stg on"><i></i>staging<small>done</small></div>
+          <div class="stg run"><i></i>canary<small>25%</small></div>
+          <div class="stg"><i></i>production<small>pending</small></div>
+        </div>
+        <pre class="diff"><span class="m">- ask_human_threshold: 0.55</span>
+<span class="p">+ ask_human_threshold: 0.62</span>
+<span class="p">+ memory: "run the policy check before approving an expense"</span></pre>
+        <div class="rollout"><small>Rollout v14</small><div class="bar"><i></i></div><button type="button" class="ghost-btn" tabindex="-1">Roll back</button></div>
       </div>
-    </div>
 
-    <div class="pt-panel" data-p="evals" hidden>
-      <div class="pt-head"><b>Golden set, candidate v14</b><span class="chip ok">gate: pass</span></div>
-      <ul class="cases">
-        {cases.map((c, i) => (
-          <li style={`animation-delay:${i * 0.22}s`}><code>{c}</code><span class={i === 4 ? "res warn" : "res"}>{i === 4 ? "-0.4%" : "pass"}</span></li>
-        ))}
-      </ul>
-      <p class="sum">Quality <b>94.2%</b> · cost <b>-18%</b> · unsafe actions <b>0</b></p>
-    </div>
+      <div class="pt-panel" data-p="traces" hidden>
+        <div class="pt-head"><b>Trace 7f3a · leave_balance</b><span class="chip">1.12s · 1,038 tok · $0.009</span></div>
+        <div class="axis"><span>0</span><span>0.3s</span><span>0.6s</span><span>0.9s</span><span>1.2s</span></div>
+        <div class="wf">
+          {spans.map((s, i) => (
+            <div class="row"><span class="nm">{s.n}</span><div class="lane"><i class={s.c} style={`left:${s.s}%;width:${s.w}%;animation-delay:${i * 0.18}s`}></i></div><span class="dt">{spanDetail[i]}</span></div>
+          ))}
+        </div>
+        <div class="logs">
+          <p><b>INFO</b> route=small-model category=leave_balance</p>
+          <p><b>INFO</b> tool hris.get_leave ok rows=1</p>
+          <p><b>INFO</b> policy check passed, no human needed</p>
+        </div>
+      </div>
 
-    <div class="pt-panel" data-p="alerts" hidden>
-      <div class="pt-head"><b>Alerts</b><span class="chip">routed by rule</span></div>
-      <ul class="alerts">
-        {alerts.map((a, i) => (
-          <li class={a.sev} style={`animation-delay:${i * 1.1}s`}>
-            <span class="dot"></span><span class="at">{a.t}</span><code>{a.to}</code>
-          </li>
-        ))}
-      </ul>
+      <div class="pt-panel" data-p="evals" hidden>
+        <div class="pt-head"><b>Golden set · candidate v14 vs v13</b><span class="chip ok">gate: pass</span></div>
+        <table class="tbl">
+          <thead><tr><th>Category</th><th>Cases</th><th>Quality</th><th>Δ</th></tr></thead>
+          <tbody>
+            {cases.map((c, i) => (
+              <tr style={`animation-delay:${i * 0.2}s`}><td><code>{c.c}</code></td><td>{c.n}</td><td>{c.q}</td><td class={c.ok ? "up" : "dn"}>{c.d}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <ul class="rules">
+          {rules.map((r, i) => <li style={`animation-delay:${1.3 + i * 0.25}s`}>{r[0]}</li>)}
+        </ul>
+        <p class="sum">Quality <b>94.2%</b> · cost <b>-18%</b> · unsafe actions <b>0</b> · 209 cases</p>
+      </div>
+
+      <div class="pt-panel" data-p="alerts" hidden>
+        <div class="pt-head"><b>Alerts</b><span class="chip">routed by rule</span></div>
+        <div class="counts"><span class="c crit">1 critical</span><span class="c warn">2 warning</span><span class="c info">1 info</span></div>
+        <ul class="alerts">
+          {alerts.map((a, i) => (
+            <li class={a.sev} style={`animation-delay:${i * 1.1}s`}>
+              <span class="dot"></span><span class="at">{a.t}<small>{a.ago} · {a.tag}</small></span><code>{a.to}</code>
+            </li>
+          ))}
+        </ul>
+        <p class="sum">Rule: latency p95 &gt; 2s for 5m → page <b>#oncall</b>, then escalate after 15m</p>
+      </div>
     </div>
   </div>
 </div>
@@ -76,12 +124,14 @@ const alerts = [
   document.querySelectorAll<HTMLElement>("[data-pt]").forEach((root) => {
     const tabs = root.querySelectorAll<HTMLButtonElement>(".pt-tab");
     const panels = root.querySelectorAll<HTMLElement>(".pt-panel");
+    const copies = root.querySelectorAll<HTMLElement>("[data-c]");
     const show = (id: string) => {
       tabs.forEach((t) => {
         const on = t.dataset.t === id;
         t.classList.toggle("on", on);
         t.setAttribute("aria-selected", String(on));
       });
+      copies.forEach((c) => (c.hidden = c.dataset.c !== id));
       panels.forEach((p) => {
         const on = p.dataset.p === id;
         if (on) { p.hidden = false; p.classList.remove("play"); void p.offsetWidth; p.classList.add("play"); }
@@ -99,7 +149,14 @@ const alerts = [
   .pt-tab { flex: none; font: 400 14px var(--font-ui); color: #b9b9c3; background: none; border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
   .pt-tab:hover { color: #fff; }
   .pt-tab.on { background: #fff; color: #101012; }
-  .pt-stage { background: #0c0c0e; border: 1px solid #25252b; border-radius: 12px; min-height: 270px; padding: 18px; }
+  .pt-body { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 16px; align-items: stretch; }
+  .pt-copy { padding: 8px 10px 8px 6px; }
+  .pt-copy h3 { font-size: 22px; line-height: 1.2; margin: 6px 0 10px; }
+  .pt-copy p { color: #9a9aa6; font-size: 15px; }
+  .pt-copy ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 9px; }
+  .pt-copy li { position: relative; padding-left: 22px; font-size: 14px; color: #d6d6de; }
+  .pt-copy li::before { content: ""; position: absolute; left: 0; top: 6px; width: 12px; height: 7px; border-left: 2px solid #b6f03c; border-bottom: 2px solid #b6f03c; transform: rotate(-45deg) scale(.85); }
+  .pt-stage { background: #0c0c0e; border: 1px solid #25252b; border-radius: 12px; min-height: 330px; padding: 18px; min-width: 0; }
   .pt-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 14px; color: #e8e8ea; }
   .pt-head b { font-weight: 400; }
   .chip { font: 400 11px var(--font-mono); border: 1px solid #3a3a42; color: #9a9aa6; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
@@ -147,6 +204,35 @@ const alerts = [
   .play .cases li { animation: pop .45s ease-out forwards; }
   .play .alerts li { animation: slide 8s ease-out infinite; }
   .play .crit .dot { animation: ping 1.8s ease-out infinite; }
+
+  .vers small, .at small { display: block; font-size: 11px; color: #7d7d89; margin-top: 2px; }
+  .stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stg { background: #141418; border: 1px solid #25252b; border-radius: 9px; padding: 8px 10px; font-size: 12px; color: #8d8d99; }
+  .stg i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34343b; margin-right: 7px; }
+  .stg small { display: block; font-size: 10.5px; margin-top: 2px; }
+  .stg.on { color: #d6d6de; } .stg.on i { background: #b6f03c; }
+  .stg.run { color: #e8e8ea; border-color: rgba(182,240,60,.4); } .stg.run i { background: #b6f03c; animation: ping 1.8s ease-out infinite; }
+  .diff { margin: 0 0 14px; background: #101013; border: 1px solid #25252b; border-radius: 9px; padding: 10px 12px; font: 400 11.5px/1.55 var(--font-mono); color: #8d8d99; overflow-x: auto; }
+  .diff .m { color: #ff9b84; } .diff .p { color: #b6f03c; }
+  .axis { display: grid; grid-template-columns: repeat(5, 1fr); margin: -6px 0 8px 150px; font: 400 10px var(--font-mono); color: #6f6f7c; }
+  .row { grid-template-columns: 138px 1fr 92px !important; }
+  .dt { font: 400 10.5px var(--font-mono); color: #7d7d89; white-space: nowrap; }
+  .logs { margin-top: 14px; background: #101013; border: 1px solid #25252b; border-radius: 9px; padding: 9px 12px; font: 400 11px/1.6 var(--font-mono); color: #8d8d99; }
+  .logs p { margin: 0; } .logs b { color: #6e8bff; font-weight: 400; margin-right: 8px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+  .tbl th { text-align: left; font: 400 10.5px var(--font-mono); color: #6f6f7c; text-transform: uppercase; letter-spacing: .06em; padding: 0 8px 7px 0; border-bottom: 1px solid #25252b; }
+  .tbl td { padding: 7px 8px 7px 0; border-bottom: 1px solid #1c1c21; color: #d6d6de; }
+  .tbl tbody tr { opacity: 0; }
+  .tbl .up { color: #b6f03c; } .tbl .dn { color: #ffcf6b; }
+  .rules { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+  .rules li { font-size: 12px; color: #c4c4cc; padding-left: 18px; position: relative; opacity: 0; }
+  .rules li::before { content: "✓"; position: absolute; left: 0; color: #b6f03c; }
+  .counts { display: flex; gap: 8px; margin: -6px 0 12px; }
+  .c { font: 400 11px var(--font-mono); border-radius: 999px; padding: 3px 10px; }
+  .c.crit { background: rgba(255,107,87,.14); color: #ff9b84; } .c.warn { background: rgba(255,207,107,.12); color: #ffcf6b; } .c.info { background: rgba(110,139,255,.14); color: #a8c4ff; }
+  .play .tbl tbody tr { animation: pop .45s ease-out forwards; }
+  .play .rules li { animation: pop .45s ease-out forwards; }
+  @media (max-width: 860px) { .pt-body { grid-template-columns: 1fr; } .axis { margin-left: 0; display: none; } .row { grid-template-columns: 96px 1fr !important; } .dt { display: none; } .rules { grid-template-columns: 1fr; } }
   @keyframes fill { to { width: 100%; } }
   @keyframes grow { to { transform: scaleX(1); } }
   @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
