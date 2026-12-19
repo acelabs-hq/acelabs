@@ -1,0 +1,54 @@
+---
+/** Animated wiring diagram: sources flow into the control plane, then out to alert channels. Illustration only. */
+const sources = ["Agents", "Postgres", "Queues", "Logs"];
+const sinks = ["Slack", "Email", "Webhooks"];
+const sy = (i: number, n: number) => 40 + (i * 220) / (n - 1);
+const sk = (i: number, n: number) => 70 + (i * 160) / (n - 1);
+---
+
+<figure class="wire">
+  <svg viewBox="0 0 700 300" role="img" aria-label="Illustration: agents, databases, queues and logs feeding the ACE control plane, which routes alerts to Slack, email and webhooks">
+    <defs>
+      <radialGradient id="hubg"><stop offset="0" stop-color="#b6f03c" stop-opacity=".35" /><stop offset="1" stop-color="#b6f03c" stop-opacity="0" /></radialGradient>
+    </defs>
+    {sources.map((s, i) => (
+      <g>
+        <path id={`in${i}`} class="flow" d={`M150 ${sy(i, 4)} C 250 ${sy(i, 4)}, 270 150, 330 150`} />
+        <circle r="3.5" class="pkt"><animateMotion dur={`${2.4 + i * 0.35}s`} repeatCount="indefinite" begin={`${i * 0.4}s`}><mpath href={`#in${i}`} /></animateMotion></circle>
+        <rect x="30" y={sy(i, 4) - 16} width="120" height="32" rx="8" class="node" />
+        <text x="90" y={sy(i, 4) + 5} text-anchor="middle" class="lbl">{s}</text>
+      </g>
+    ))}
+    <circle cx="370" cy="150" r="70" fill="url(#hubg)" class="halo" />
+    <rect x="330" y="112" width="80" height="76" rx="18" class="hub" />
+    <path d="M370 128 352 170h6.5l2-5h19l2 5h6.5L370 128Zm0 11 4 11h-8l4-11Z" fill="#b6f03c" />
+    <text x="370" y="208" text-anchor="middle" class="cap">control plane</text>
+    {sinks.map((s, i) => (
+      <g>
+        <path id={`out${i}`} class="flow out" d={`M410 150 C 470 150, 500 ${sk(i, 3)}, 550 ${sk(i, 3)}`} />
+        <circle r="3.5" class="pkt alert"><animateMotion dur={`${2.2 + i * 0.4}s`} repeatCount="indefinite" begin={`${i * 0.7}s`}><mpath href={`#out${i}`} /></animateMotion></circle>
+        <rect x="550" y={sk(i, 3) - 16} width="120" height="32" rx="8" class="node" />
+        <text x="610" y={sk(i, 3) + 5} text-anchor="middle" class="lbl">{s}</text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>Illustration: signals in, evaluated policies and alerts out.</figcaption>
+</figure>
+
+<style>
+  .wire { margin: 28px 0 0; padding: 18px; background: #121215; border: 1px solid #2c2c32; border-radius: 18px; }
+  .wire svg { width: 100%; height: auto; display: block; }
+  .node { fill: #17171b; stroke: #34343b; stroke-width: 1; }
+  .lbl { fill: #d6d6de; font: 400 13px var(--font-ui); }
+  .cap { fill: #8d8d99; font: 400 11px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+  .hub { fill: #0e0e11; stroke: #b6f03c; stroke-opacity: .6; stroke-width: 1.5; }
+  .halo { animation: breathe 3.2s ease-in-out infinite; }
+  .flow { fill: none; stroke: #3d3d46; stroke-width: 1.5; stroke-dasharray: 5 6; animation: dash 1.4s linear infinite; }
+  .flow.out { stroke: rgba(182, 240, 60, .45); }
+  .pkt { fill: #cfd0ff; }
+  .pkt.alert { fill: #b6f03c; }
+  figcaption { margin-top: 10px; font-size: 12px; color: #6f6f7c; }
+  @keyframes dash { to { stroke-dashoffset: -22; } }
+  @keyframes breathe { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .halo { animation: none; } }
+</style>

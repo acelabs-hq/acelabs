@@ -1,0 +1,157 @@
+---
+/** Tabbed, animated illustrations of the tooling ACE Labs builds around AI systems. Sample data. */
+const tabs = [
+  { id: "control", label: "Control plane" },
+  { id: "traces", label: "Agent traces" },
+  { id: "evals", label: "Eval gate" },
+  { id: "alerts", label: "Alerting" },
+];
+const spans = [
+  { n: "plan", s: 0, w: 14, c: "a" },
+  { n: "tool: hris.get_leave", s: 14, w: 22, c: "b" },
+  { n: "llm: draft answer", s: 36, w: 38, c: "a" },
+  { n: "verify + policy check", s: 74, w: 16, c: "b" },
+  { n: "respond", s: 90, w: 8, c: "a" },
+];
+const cases = ["leave_balance", "password_reset", "policy_question", "expense_approval", "payroll_query", "access_grant"];
+const alerts = [
+  { sev: "crit", t: "p95 latency above 2s on agent-gateway", to: "#oncall" },
+  { sev: "warn", t: "Eval regression blocked policy v15", to: "#ai-quality" },
+  { sev: "warn", t: "Cost per run up 40% over 1h", to: "#finops" },
+  { sev: "info", t: "Policy v14 promoted after gate pass", to: "#releases" },
+];
+---
+
+<div class="pt" data-pt>
+  <div class="pt-tabs" role="tablist" aria-label="Platform use cases">
+    {tabs.map((t, i) => (
+      <button class={`pt-tab${i === 0 ? " on" : ""}`} role="tab" type="button" data-t={t.id} aria-selected={i === 0 ? "true" : "false"}>{t.label}</button>
+    ))}
+  </div>
+
+  <div class="pt-stage">
+    <div class="pt-panel" data-p="control">
+      <div class="pt-head"><b>Policy versions</b><span class="chip">sample data</span></div>
+      <ol class="vers">
+        <li class="done"><code>v13</code><span>Lower ask-human threshold</span><em>live</em></li>
+        <li class="done"><code>v14</code><span>Add expense-limit memory</span><em>gate passed</em></li>
+        <li class="bad"><code>v15</code><span>Route payroll to large model</span><em>blocked</em></li>
+      </ol>
+      <div class="rollout"><small>Rollout v14</small><div class="bar"><i></i></div><button type="button" class="ghost-btn" tabindex="-1">Roll back</button></div>
+    </div>
+
+    <div class="pt-panel" data-p="traces" hidden>
+      <div class="pt-head"><b>Trace 7f3a, leave_balance</b><span class="chip">1.2s · $0.009</span></div>
+      <div class="wf">
+        {spans.map((s, i) => (
+          <div class="row"><span class="nm">{s.n}</span><div class="lane"><i class={s.c} style={`left:${s.s}%;width:${s.w}%;animation-delay:${i * 0.18}s`}></i></div></div>
+        ))}
+      </div>
+    </div>
+
+    <div class="pt-panel" data-p="evals" hidden>
+      <div class="pt-head"><b>Golden set, candidate v14</b><span class="chip ok">gate: pass</span></div>
+      <ul class="cases">
+        {cases.map((c, i) => (
+          <li style={`animation-delay:${i * 0.22}s`}><code>{c}</code><span class={i === 4 ? "res warn" : "res"}>{i === 4 ? "-0.4%" : "pass"}</span></li>
+        ))}
+      </ul>
+      <p class="sum">Quality <b>94.2%</b> · cost <b>-18%</b> · unsafe actions <b>0</b></p>
+    </div>
+
+    <div class="pt-panel" data-p="alerts" hidden>
+      <div class="pt-head"><b>Alerts</b><span class="chip">routed by rule</span></div>
+      <ul class="alerts">
+        {alerts.map((a, i) => (
+          <li class={a.sev} style={`animation-delay:${i * 1.1}s`}>
+            <span class="dot"></span><span class="at">{a.t}</span><code>{a.to}</code>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-pt]").forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>(".pt-tab");
+    const panels = root.querySelectorAll<HTMLElement>(".pt-panel");
+    const show = (id: string) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.t === id;
+        t.classList.toggle("on", on);
+        t.setAttribute("aria-selected", String(on));
+      });
+      panels.forEach((p) => {
+        const on = p.dataset.p === id;
+        if (on) { p.hidden = false; p.classList.remove("play"); void p.offsetWidth; p.classList.add("play"); }
+        else p.hidden = true;
+      });
+    };
+    tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.t!)));
+    show("control");
+  });
+</script>
+
+<style>
+  .pt { background: #121215; border: 1px solid #2c2c32; border-radius: 18px; padding: 14px; font-family: var(--font-ui); }
+  .pt-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+  .pt-tab { flex: none; font: 400 14px var(--font-ui); color: #b9b9c3; background: none; border: 1px solid transparent; border-radius: 8px; padding: 9px 16px; cursor: pointer; }
+  .pt-tab:hover { color: #fff; }
+  .pt-tab.on { background: #fff; color: #101012; }
+  .pt-stage { background: #0c0c0e; border: 1px solid #25252b; border-radius: 12px; min-height: 270px; padding: 18px; }
+  .pt-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 14px; color: #e8e8ea; }
+  .pt-head b { font-weight: 400; }
+  .chip { font: 400 11px var(--font-mono); border: 1px solid #3a3a42; color: #9a9aa6; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  .chip.ok { color: #b6f03c; border-color: rgba(182,240,60,.45); }
+  code { font: 400 12px var(--font-mono); }
+
+  .vers { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+  .vers li { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: #141418; border: 1px solid #25252b; border-radius: 10px; padding: 11px 12px; font-size: 13.5px; color: #e8e8ea; }
+  .vers code { color: #b6f03c; }
+  .vers em { font-style: normal; font-size: 11px; color: #c9f56d; }
+  .vers .bad em { color: #ff9b84; }
+  .rollout { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; font-size: 12px; color: #8d8d99; }
+  .bar { height: 6px; background: #1f1f25; border-radius: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6fae20, #b6f03c); border-radius: 6px; }
+  .ghost-btn { font: 400 12px var(--font-ui); color: #e8e8ea; background: none; border: 1px solid #3a3a42; border-radius: 6px; padding: 6px 12px; }
+
+  .wf { display: grid; gap: 10px; }
+  .row { display: grid; grid-template-columns: 138px 1fr; gap: 12px; align-items: center; font: 400 12px var(--font-mono); color: #9a9aa6; }
+  .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lane { position: relative; height: 18px; background: #16161a; border-radius: 5px; }
+  .lane i { position: absolute; top: 3px; height: 12px; border-radius: 4px; transform-origin: left; transform: scaleX(0); }
+  .lane i.a { background: #b6f03c; }
+  .lane i.b { background: #6e8bff; }
+
+  .cases { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+  .cases li { display: flex; justify-content: space-between; align-items: center; background: #141418; border: 1px solid #25252b; border-radius: 9px; padding: 8px 12px; opacity: 0; }
+  .cases code { color: #d4d4dc; }
+  .res { font-size: 12px; color: #b6f03c; }
+  .res::before { content: "✓ "; }
+  .res.warn { color: #ffcf6b; }
+  .res.warn::before { content: "▲ "; }
+  .sum { margin: 0; font-size: 13px; color: #8d8d99; }
+  .sum b { color: #f2f2f2; font-weight: 400; }
+
+  .alerts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .alerts li { display: grid; grid-template-columns: 10px 1fr auto; gap: 12px; align-items: center; background: #141418; border: 1px solid #25252b; border-radius: 10px; padding: 11px 12px; font-size: 13px; color: #e8e8ea; opacity: 0; }
+  .alerts .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .crit .dot { background: #ff6b57; box-shadow: 0 0 0 0 rgba(255,107,87,.7); }
+  .warn .dot { background: #ffcf6b; }
+  .info .dot { background: #6e8bff; }
+  .alerts code { color: #9a9aa6; background: #1e1e24; padding: 2px 8px; border-radius: 6px; }
+
+  .play .bar i { animation: fill 2.2s ease-out .2s forwards; }
+  .play .lane i { animation: grow .7s ease-out forwards; }
+  .play .cases li { animation: pop .45s ease-out forwards; }
+  .play .alerts li { animation: slide 8s ease-out infinite; }
+  .play .crit .dot { animation: ping 1.8s ease-out infinite; }
+  @keyframes fill { to { width: 100%; } }
+  @keyframes grow { to { transform: scaleX(1); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes slide { 0% { opacity: 0; transform: translateX(-14px); } 8%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateX(10px); } }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(255,107,87,0); } 100% { box-shadow: 0 0 0 0 rgba(255,107,87,0); } }
+  @media (max-width: 560px) { .row { grid-template-columns: 96px 1fr; } .rollout { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .play .bar i { animation: none; width: 100%; } .play .lane i { animation: none; transform: none; } .play .cases li, .play .alerts li { animation: none; opacity: 1; } .play .crit .dot { animation: none; } }
+</style>

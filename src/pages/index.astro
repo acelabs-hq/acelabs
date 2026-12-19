@@ -4,6 +4,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import NetworkCanvas from "../components/NetworkCanvas.astro";
 import FaqList from "../components/FaqList.astro";
 import Cta from "../components/Cta.astro";
+import PlatformTabs from "../components/PlatformTabs.astro";
+import Wiring from "../components/Wiring.astro";
 import ControlPlane from "../components/ControlPlane.astro";
 import { testimonials } from "../data/testimonials";
 import { services, engagement } from "../data/services";
@@ -54,6 +56,15 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
       <div><b>Equity</b><span>Every engineer owns a piece</span></div>
       <div><b>Open source</b><span>Built in the open on GitHub</span></div>
       <div><b>Offsites</b><span>Meeting in person, in different countries</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="tag">What we build</span>
+      <h2>Platform use cases <em>for AI in production.</em></h2>
+      <p class="lead">Control, traces, evaluation and alerting around the AI systems we ship, so changes are tested before they reach users.</p>
+      <PlatformTabs />
     </div>
   </section>
 
@@ -115,6 +126,15 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
           </li>
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <span class="tag">Fits your stack</span>
+      <h2>Plug in, <em>don't rip and replace.</em></h2>
+      <p class="lead">We connect to the agents, databases, queues and logs you already run, and send alerts where your team already works.</p>
+      <Wiring />
     </div>
   </section>
 
