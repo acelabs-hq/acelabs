@@ -1,0 +1,99 @@
+---
+/**
+ * Illustration of the kind of control plane ACE Labs builds around AI agents:
+ * eval-gated policy changes, traces and cost. The numbers are sample data and
+ * the card says so.
+ */
+const stats = [
+  { k: "Eval pass rate", v: "94.2%", d: "+1.8 vs v13", up: true },
+  { k: "p95 latency", v: "1.8s", d: "-0.4s", up: true },
+  { k: "Cost per run", v: "$0.012", d: "-18%", up: true },
+  { k: "Unsafe actions", v: "0", d: "last 7 days", up: true },
+];
+const proposals = [
+  { id: "v15", title: "Route payroll queries to the large model", state: "blocked", note: "payroll_query quality -3.1%" },
+  { id: "v14", title: "Add expense-limit memory", state: "pass", note: "+2.4% on 120 golden cases" },
+  { id: "v13", title: "Lower ask-human threshold", state: "live", note: "rolled out Tue, rollback ready" },
+];
+---
+
+<div class="cp" role="img" aria-label="Illustration of an AI control plane dashboard with sample data">
+  <div class="cp-bar">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <b>ace / control-plane</b>
+    <span class="chip">sample data</span>
+  </div>
+  <div class="cp-body">
+    <nav class="cp-nav" aria-hidden="true">
+      <span class="on">Overview</span><span>Agents</span><span>Evals</span><span>Policies</span><span>Traces</span>
+    </nav>
+    <div class="cp-main" aria-hidden="true">
+      <div class="cp-stats">
+        {stats.map((s) => (
+          <div class="stat"><small>{s.k}</small><strong>{s.v}</strong><em>{s.d}</em></div>
+        ))}
+      </div>
+      <div class="cp-chart">
+        <div class="cp-chart-head"><small>Eval quality, last 14 days</small><span class="live"><i></i>live</span></div>
+        <svg viewBox="0 0 320 90" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cpf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6f03c" stop-opacity=".35" /><stop offset="1" stop-color="#b6f03c" stop-opacity="0" /></linearGradient>
+          </defs>
+          <path class="area" d="M0 62 L24 58 L48 60 L72 50 L96 52 L120 42 L144 46 L168 34 L192 38 L216 28 L240 30 L264 20 L292 22 L320 12 L320 90 L0 90Z" fill="url(#cpf)" />
+          <path class="line" d="M0 62 L24 58 L48 60 L72 50 L96 52 L120 42 L144 46 L168 34 L192 38 L216 28 L240 30 L264 20 L292 22 L320 12" fill="none" stroke="#b6f03c" stroke-width="2" vector-effect="non-scaling-stroke" />
+        </svg>
+      </div>
+      <ul class="cp-list">
+        {proposals.map((p) => (
+          <li>
+            <code>{p.id}</code>
+            <span class="t">{p.title}<small>{p.note}</small></span>
+            <span class={`badge ${p.state}`}>{p.state === "pass" ? "Gate passed" : p.state === "blocked" ? "Blocked" : "Live"}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <p class="cp-foot">Illustration: eval-gated changes, traces and cost in one place.</p>
+</div>
+
+<style>
+  .cp { background: #0c0c0e; border: 1px solid #2c2c32; border-radius: 16px; overflow: hidden; box-shadow: 0 40px 90px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(182,240,60,.08), 0 30px 120px -40px rgba(182,240,60,.25); text-align: left; font-family: var(--font-ui); }
+  .cp-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #25252b; background: #121215; font: 400 12px var(--font-mono); color: #8d8d99; }
+  .cp-bar b { font-weight: 400; flex: 1; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #34343b; }
+  .chip { border: 1px solid #3a3a42; border-radius: 999px; padding: 2px 9px; font-size: 10.5px; color: #b6f03c; letter-spacing: .06em; text-transform: uppercase; }
+  .cp-body { display: grid; grid-template-columns: 104px 1fr; }
+  .cp-nav { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; border-right: 1px solid #25252b; font-size: 12px; color: #8d8d99; }
+  .cp-nav span { padding: 7px 10px; border-radius: 7px; }
+  .cp-nav .on { background: rgba(182,240,60,.12); color: #d8f89a; }
+  .cp-main { padding: 14px; display: grid; gap: 12px; min-width: 0; }
+  .cp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat { background: #141418; border: 1px solid #25252b; border-radius: 10px; padding: 9px 10px; min-width: 0; }
+  .stat small { display: block; font-size: 10px; color: #8d8d99; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat strong { display: block; font-weight: 400; font-size: 19px; letter-spacing: -.03em; color: #f2f2f2; margin: 2px 0; }
+  .stat em { font-style: normal; font-size: 10px; color: #b6f03c; }
+  .cp-chart { background: #141418; border: 1px solid #25252b; border-radius: 10px; padding: 10px 12px 4px; }
+  .cp-chart-head { display: flex; justify-content: space-between; font-size: 10.5px; color: #8d8d99; }
+  .live { display: inline-flex; align-items: center; gap: 6px; color: #b6f03c; }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: #b6f03c; animation: cpPulse 1.8s ease-out infinite; }
+  .cp-chart svg { width: 100%; height: 84px; display: block; }
+  .line { stroke-dasharray: 700; stroke-dashoffset: 700; animation: cpDraw 2.4s ease-out .3s forwards; }
+  .area { opacity: 0; animation: cpFade 1s ease-out 1.6s forwards; }
+  .cp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .cp-list li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; background: #141418; border: 1px solid #25252b; border-radius: 10px; padding: 8px 10px; }
+  .cp-list code { background: #1e1e24; color: #b6f03c; padding: 2px 7px; border-radius: 6px; font-size: 11px; }
+  .t { font-size: 12px; color: #e8e8ea; min-width: 0; }
+  .t small { display: block; font-size: 10.5px; color: #8d8d99; margin-top: 1px; }
+  .badge { font-size: 10px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; letter-spacing: .02em; }
+  .badge.pass { background: rgba(182,240,60,.14); color: #c9f56d; }
+  .badge.blocked { background: rgba(255,120,90,.14); color: #ff9b84; }
+  .badge.live { background: rgba(120,170,255,.14); color: #a8c4ff; }
+  .cp-foot { margin: 0; padding: 8px 14px 10px; font-size: 10.5px; color: #6f6f7c; border-top: 1px solid #25252b; }
+  @keyframes cpDraw { to { stroke-dashoffset: 0; } }
+  @keyframes cpFade { to { opacity: 1; } }
+  @keyframes cpPulse { 70% { box-shadow: 0 0 0 7px rgba(182,240,60,0); } 0% { box-shadow: 0 0 0 0 rgba(182,240,60,.7); } }
+  @media (max-width: 560px) { .cp-body { grid-template-columns: 1fr; } .cp-nav { flex-direction: row; overflow: hidden; border-right: 0; border-bottom: 1px solid #25252b; } .cp-stats { grid-template-columns: repeat(2, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .line { animation: none; stroke-dashoffset: 0; } .area { animation: none; opacity: 1; } .live i { animation: none; } }
+</style>

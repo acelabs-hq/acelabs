@@ -4,7 +4,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import NetworkCanvas from "../components/NetworkCanvas.astro";
 import FaqList from "../components/FaqList.astro";
 import Cta from "../components/Cta.astro";
-import RobotScene from "../components/RobotScene.astro";
+import ControlPlane from "../components/ControlPlane.astro";
+import { testimonials } from "../data/testimonials";
 import { services, engagement } from "../data/services";
 import { faqs } from "../data/faq";
 import { site } from "../config/site";
@@ -32,7 +33,7 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
         </div>
       </div>
       <div>
-        <RobotScene />
+        <ControlPlane />
         <div class="tabs" data-tabs>
           <div class="tab-list" role="tablist" aria-label="What we work on">
             <button class="tab active" role="tab" type="button" data-tab="ai" aria-selected="true">AI</button>
@@ -205,6 +206,28 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
       </p>
     </div>
   </section>
+
+  {
+    testimonials.length > 0 && (
+      <section>
+        <div class="wrap">
+          <span class="tag">In their words</span>
+          <h2>What people say <em>after working with us.</em></h2>
+          <div class="grid quotes">
+            {testimonials.map((t) => (
+              <figure class="quote card">
+                <blockquote>{t.quote}</blockquote>
+                <figcaption>
+                  <b>{t.name}</b>
+                  <span>{t.role}{t.org ? `, ${t.org}` : ""}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   <section>
     <div class="wrap">

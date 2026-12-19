@@ -303,3 +303,11 @@ a.post-link:hover h3 {
 @media (prefers-reduced-motion: reduce) {
   .hero .tag::before { animation: none; }
 }
+
+/* ---------- Testimonials ---------- */
+.quotes { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.quote { margin: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+.quote blockquote { margin: 0; font-size: 18px; line-height: 1.55; font-weight: 300; color: var(--fg); }
+.quote blockquote::before { content: "\201C"; display: block; font-size: 54px; line-height: .6; color: var(--lime); margin-bottom: 6px; }
+.quote figcaption { display: flex; flex-direction: column; font-size: 14px; color: var(--muted); }
+.quote figcaption b { font-weight: 500; color: var(--fg); }
