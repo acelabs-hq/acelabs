@@ -15,6 +15,9 @@ export const services: Service[] = [
       "Assistants, agents and document processing",
       "Retrieval and data pipelines",
       "Evaluation suites and guardrails",
+      "Tool-calling agents with approval steps and human hand-off",
+      "Tracing and replay, so every decision can be inspected",
+      "Cost, latency and quality budgets per workflow",
     ],
   },
   {
@@ -25,6 +28,9 @@ export const services: Service[] = [
       "Migration planning and execution",
       "Infrastructure as code and CI/CD",
       "Observability, security and cost control",
+      "Zero-downtime cutovers with a tested rollback plan",
+      "Backups, disaster recovery and restore drills",
+      "Autoscaling, load testing and capacity planning",
     ],
   },
   {
@@ -35,6 +41,9 @@ export const services: Service[] = [
       "Process mapping and requirements",
       "Replacement software, built to be maintained",
       "Data migration and rollout",
+      "Running old and new side by side until the numbers match",
+      "Audit trails, roles and permissions from day one",
+      "Training and documentation for the people using it",
     ],
   },
   {
@@ -45,6 +54,9 @@ export const services: Service[] = [
       "Architecture and build-versus-buy reviews",
       "AI readiness and risk assessments",
       "Technical planning for early products",
+      "Code, security and reliability reviews with a written report",
+      "Hiring plans and technical interview design",
+      "Vendor and model selection with a clear cost comparison",
     ],
   },
 ];
