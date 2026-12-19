@@ -23,9 +23,8 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
         <span class="tag">Independent AI research & product lab</span>
         <h1>We build and modernize <em>the systems work runs on.</em></h1>
         <p class="lead">
-          Hi, we're {site.name}: a small lab of people who like building AI, cloud and software
-          that other people can actually run. It's a side project, built in our free time, and we
-          share the work as we go.
+          {site.name} designs, builds and hands over AI, cloud and software systems that teams can
+          run and own, and shares its research and open source work along the way.
         </p>
         <div class="actions">
           <a class="btn" href={url("contact/")}>Get in touch</a>
@@ -54,26 +53,6 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
       <div><b>Equity</b><span>Every engineer owns a piece</span></div>
       <div><b>Open source</b><span>Built in the open on GitHub</span></div>
       <div><b>Offsites</b><span>Meeting in person, in different countries</span></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap founder">
-      <div class="avatar big" aria-hidden="true">P</div>
-      <div>
-        <span class="tag">A note from Prasad</span>
-        <h2>Hi, I'm Prasad.</h2>
-        <p class="lead">
-          I'm a backend and AI engineer in Pune, and ACE Labs is what I build in my free time. It's
-          a side project on its own footing, and I'd rather it be honest than look bigger than it
-          is.
-        </p>
-        <p>
-          I like building systems other people can use, and I like it when people use my code. If
-          that sounds like you, come build with us. Say hi at
-          <a href={`mailto:${site.email}`}>{site.email}</a>.
-        </p>
-      </div>
     </div>
   </section>
 
@@ -179,12 +158,11 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
   <section>
     <div class="wrap two">
       <div>
-        <span class="tag">A practice led by Prasad F.</span>
+        <span class="tag">Research & content</span>
         <h2>The lab, and the work behind it.</h2>
         <p class="lead">
-          ACE Labs is a practice, not just a company page. Alongside the research and the products,
-          Prasad shares his day-to-day routine as content: what he is building, learning and
-          testing, including what does not work.
+          Alongside client work and products, ACE Labs publishes what it is building, learning and
+          testing, including what does not work, as research, notes and a podcast.
         </p>
       </div>
       <div>
@@ -204,16 +182,12 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
         <h2>Built in the open.</h2>
         <p class="lead">
           The lab works in the open where it can. This site and its code are public on GitHub, and
-          open source work will be listed here as it happens.
+          new open source work is listed here as it is released.
         </p>
       </div>
       <div>
         <p class="actions">
           <a class="btn ghost" href={site.links.github} rel="noopener">See the code on GitHub</a>
-        </p>
-        <p class="note-banner no-top">
-          The lab holds no certifications, memberships or partner status yet, and this site does
-          not claim any.
         </p>
       </div>
     </div>
@@ -222,8 +196,8 @@ const notes = (await getCollection("notes", ({ data }) => !data.draft))
   <section>
     <div class="wrap">
       <span class="tag">Follow along</span>
-      <h2>Join the conversation.</h2>
-      <p class="lead">Follow the lab on Instagram and join the community on Discord.</p>
+      <h2>Join the community.</h2>
+      <p class="lead">Updates on Instagram, and conversation with the team and other builders on Discord.</p>
       <p class="actions">
         <a class="btn" href={site.links.instagram} rel="noopener">Instagram @ace_labs_in</a>
         {site.links.x && <a class="btn ghost" href={site.links.x} rel="noopener">X</a>}
