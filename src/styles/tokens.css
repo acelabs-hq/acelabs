@@ -7,29 +7,29 @@
 :root {
   color-scheme: dark;
 
-  --bg: #141414;
+  --bg: #17171a;
   --fg: #f5f5f5;
   --muted: #a3a3a3;
-  --card: #1c1c1e;
-  --line: #2e2e32;
-  --accent: #ef4444;
+  --card: #1d1d21;
+  --line: #2c2c32;
+  --accent: #b6f03c;
 
-  --dark-bg: #0b0b0c;
+  --dark-bg: #101012;
   --dark-fg: #f5f5f5;
   --dark-muted: #a3a3a3;
-  --dark-line: #2e2e32;
-  --dark-accent: #ef4444;
+  --dark-line: #2c2c32;
+  --dark-accent: #b6f03c;
 
   /* Slabs: flat, dark and quiet. No gradients. */
-  --slab-bg: #1b1b1d;
-  --slab-border: #2e2e32;
-  --slab-border-hover: #ef4444;
+  --slab-bg: #1e1e22;
+  --slab-border: #2c2c32;
+  --slab-border-hover: #b6f03c;
 
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-ui: "Archivo", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "Readex Pro", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "Readex Pro", "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
 
-  --radius: 14px;
+  --radius: 18px;
   --radius-pill: 999px;
   --max-width: 1040px;
   --gutter: 22px;

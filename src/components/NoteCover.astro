@@ -9,7 +9,7 @@ const { category, seed = "" } = Astro.props;
 let n = 0;
 for (const ch of seed) n = (n * 31 + ch.charCodeAt(0)) % 360;
 const palettes = {
-  AI: ["#2b1a1a", "#ef4444", "#f5c2c2"],
+  AI: ["#1f2a12", "#b6f03c", "#e4fab0"],
   Cloud: ["#14222b", "#38bdf8", "#bfe6f9"],
   Engineering: ["#1d2216", "#a3e635", "#dcf5a6"],
 } as const;
